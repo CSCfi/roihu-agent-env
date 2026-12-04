@@ -7,6 +7,3 @@ allow_remote_control = false
 
 [features]
 in_app_updates = false
-
-[analytics]
-enabled = false

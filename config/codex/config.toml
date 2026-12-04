@@ -24,3 +24,6 @@ ignore_default_excludes = false
 [history]
 # Maximum size for Codex's history file on HOME
 max_bytes = 104857600 # 100 MiB
+
+[analytics]
+enabled = false
