@@ -7,6 +7,10 @@
 
 set -euo pipefail
 
+#
+# Helper functions
+#
+
 print_config () {
     apptainer exec "$AGENT_IMAGE" bash -c \
         'echo "config.toml:"; cat /etc/codex/config.toml;\
@@ -96,6 +100,16 @@ while [[ $# -gt 0 ]]; do
         echo "ERROR: Unknown argument: $1"
         print_help
         exit 1
+        ;;
+    "--sandbox" | "-s")
+        # Check Codex sandbox mode for a later info message
+        unhandled_args+=("$1")
+        unhandled_args+=("${2:-}")
+        if [ "${2:-}" == "danger-full-access" ]; then
+            codex_no_sandbox=0
+        fi
+        shift
+        shift
         ;;
     *)
         unhandled_args+=("$1") # save unhandled arg / arg value.
@@ -237,5 +251,10 @@ if [ "${open_shell:-0}" -eq 1 ]; then
     # Use apptainer run instead of apptainer shell so the env setup scripts from runscript get executed.
     apptainer run -c -B "$bind_string" --no-privs --cwd "$PWD" $resource_limits "$AGENT_IMAGE" bash
 else
+    if [ "${codex_no_sandbox:-1}" -ne 0 ]; then
+        echo "Warning: Codex doesn't work on Roihu unless you disable its internal sandboxing with: --sandbox danger-full-access"
+        echo "Using Roihu FirecREST MCP server and running Codex locally instead is recommended."
+        sleep 3
+    fi
     apptainer run -c -B "$bind_string" --no-privs --cwd "$PWD" $resource_limits "$AGENT_IMAGE" codex "$@"
 fi
