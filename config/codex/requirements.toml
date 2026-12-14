@@ -7,3 +7,4 @@ allow_remote_control = false
 
 [features]
 in_app_updates = false
+daemon_auto_start = false
